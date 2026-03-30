@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#7C3AED">
+<title>Serenity — Jouw dagelijkse moment van rust</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after {
+  margin: 0; padding: 0; box-sizing: border-box;
+}
+:root {
+  --purple: #7C3AED;
+  --purple-light: #A78BFA;
+  --purple-dark: #5B21B6;
+  --pink: #EC4899;
+  --pink-light: #F9A8D4;
+  --blue: #3B82F6;
+  --blue-light: #93C5FD;
+  --bg: #FAFAFE;
+  --card: #FFFFFF;
+  --text: #1E1B4B;
+  --text-secondary: #6B7280;
+  --text-light: #9CA3AF;
+  --border: #F3F4F6;
+  --success: #10B981;
+  --nav-height: 72px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #1E1B4B;
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================
+   PHONE FRAME
+   ============================================ */
+.phone-frame {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  max-height: 932px;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow: hidden;
+  border-radius: 0;
+}
+@media (min-width: 500px) {
+  body { display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .phone-frame {
+    border-radius: 44px;
+    box-shadow: 0 0 0 8px #1a1a2e, 0 25px 80px rgba(0,0,0,0.5);
+    height: min(93vh, 932px);
+  }
+}
+
+/* ============================================
+   STATUS BAR
+   ============================================ */
+.status-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 54px;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  font-size: 14px;
+  font-weight: 600;
+}
+.status-bar.light { color: #fff; }
+.status-bar.dark { color: var(--text); }
+.status-icons { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.notch {
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 126px; height: 34px;
+  background: #000;
+  border-radius: 0 0 20px 20px;
+}
+@media (max-width: 499px) { .notch { display: none; } }
+
+/* ============================================
+   SCREENS
+   ============================================ */
+.screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+  transform: translateX(100%);
+  will-change: transform, opacity;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+.screen.exit-left {
+  transform: translateX(-30%);
+  opacity: 0.5;
+}
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 12px);
+}
+.screen-content::-webkit-scrollbar { display: none; }
+
+/* ============================================
+   BOTTOM NAV
+   ============================================ */
+.bottom-nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-height);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-bottom: var(--safe-bottom);
+  z-index: 90;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 10px;
+  color: var(--text-light);
+  transition: color 0.2s, transform 0.2s;
+  font-family: inherit;
+}
+.nav-item:active { transform: scale(0.9); }
+.nav-item .nav-icon { font-size: 24px; line-height: 1; }
+.nav-item.active { color: var(--purple); }
+.nav-item.active .nav-icon { transform: scale(1.1); }
+
+/* ============================================
+   ONBOARDING SCREEN
+   ============================================ */
+#screen-onboarding {
+  background: linear-gradient(145deg, #7C3AED 0%, #A855F7 30%, #EC4899 65%, #3B82F6 100%);
+  transform: translateX(0);
+  z-index: 50;
+}
+#screen-onboarding .screen-content {
+  padding-bottom: 0;
+}
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 60px 32px 40px;
+  text-align: center;
+  color: #fff;
+}
+.lotus {
+  width: 120px; height: 120px;
+  margin-bottom: 32px;
+  animation: floatIn 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.lotus svg { width: 100%; height: 100%; }
+.onboarding h1 {
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+  animation: fadeUp 0.8s 0.3s both;
+}
+.onboarding .tagline {
+  font-size: 18px;
+  opacity: 0.9;
+  margin-bottom: 60px;
+  font-weight: 300;
+  animation: fadeUp 0.8s 0.5s both;
+}
+.btn-start {
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.4);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 18px 48px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.3s;
+  animation: fadeUp 0.8s 0.7s both;
+}
+.btn-start:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+.btn-start:active { transform: scale(0.97); }
+.onboarding-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 48px;
+  animation: fadeUp 0.8s 0.9s both;
+}
+.onboarding-dots span {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+}
+.onboarding-dots span.active {
+  background: #fff;
+  width: 24px;
+  border-radius: 4px;
+}
+
+/* ============================================
+   HOME SCREEN
+   ============================================ */
+.home-header {
+  padding: 64px 24px 20px;
+  background: linear-gradient(135deg, #7C3AED 0%, #A855F7 50%, #EC4899 100%);
+  color: #fff;
+  border-radius: 0 0 32px 32px;
+}
+.home-greeting { font-size: 14px; opacity: 0.8; font-weight: 400; }
+.home-name { font-size: 28px; font-weight: 700; margin-top: 4px; letter-spacing: -0.5px; }
+.home-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 16px;
+}
+.home-body { padding: 20px 20px 0; }
+
+/* Affirmatie kaart */
+.affirmation-card {
+  background: linear-gradient(135deg, #EDE9FE 0%, #FCE7F3 50%, #DBEAFE 100%);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.affirmation-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--purple);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.affirmation-text {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text);
+  font-weight: 500;
+  font-style: italic;
+}
+.affirmation-card::after {
+  content: '✦';
+  position: absolute;
+  top: 16px; right: 20px;
+  font-size: 32px;
+  opacity: 0.3;
+}
+
+/* Progress ring */
+.progress-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.progress-ring-wrap {
+  position: relative;
+  width: 72px; height: 72px;
+  flex-shrink: 0;
+}
+.progress-ring-wrap svg { transform: rotate(-90deg); }
+.progress-ring-bg { stroke: #EDE9FE; }
+.progress-ring-fill {
+  stroke: var(--purple);
+  stroke-dasharray: 188.5;
+  stroke-dashoffset: 56.5;
+  transition: stroke-dashoffset 1s ease;
+  stroke-linecap: round;
+}
+.progress-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--purple);
+}
+.progress-info h3 { font-size: 16px; font-weight: 600; color: var(--text); }
+.progress-info p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+/* Quick actions */
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.quick-action {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.quick-action:active { transform: scale(0.95); }
+.quick-action:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.qa-icon {
+  width: 52px; height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin: 0 auto 12px;
+}
+.qa-icon.purple { background: #EDE9FE; }
+.qa-icon.pink { background: #FCE7F3; }
+.qa-icon.blue { background: #DBEAFE; }
+.qa-icon.green { background: #D1FAE5; }
+.quick-action h4 { font-size: 14px; font-weight: 600; color: var(--text); }
+.quick-action p { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ============================================
+   MEDITATIE SCREEN
+   ============================================ */
+.meditation-bg {
+  padding: 64px 24px 20px;
+  background: linear-gradient(180deg, #1E1B4B 0%, #312E81 50%, #4C1D95 100%);
+  min-height: 100%;
+  color: #fff;
+}
+.med-header { text-align: center; margin-bottom: 32px; }
+.med-header h2 { font-size: 24px; font-weight: 700; }
+.med-header p { font-size: 14px; opacity: 0.7; margin-top: 4px; }
+
+.med-timer-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+.med-timer-circle {
+  position: relative;
+  width: 200px; height: 200px;
+}
+.med-timer-circle svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.med-ring-bg { stroke: rgba(255,255,255,0.1); }
+.med-ring-fill {
+  stroke: var(--purple-light);
+  stroke-dasharray: 565.5;
+  stroke-dashoffset: 0;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.med-timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.med-timer-text .time {
+  font-size: 42px;
+  font-weight: 200;
+  letter-spacing: 2px;
+}
+.med-timer-text .label {
+  font-size: 13px;
+  opacity: 0.6;
+  margin-top: 4px;
+}
+
+.med-durations {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.med-dur-btn {
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.med-dur-btn.active {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.5);
+  color: #fff;
+}
+
+.med-sounds {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+.med-sound-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.6);
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+  min-width: 70px;
+}
+.med-sound-btn .sound-icon { font-size: 28px; }
+.med-sound-btn.active {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.3);
+  color: #fff;
+}
+
+.med-play-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+  border: none;
+  cursor: pointer;
+  margin: 0 auto;
+  box-shadow: 0 8px 30px rgba(124,58,237,0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+  font-size: 32px;
+  color: #fff;
+}
+.med-play-btn:active { transform: scale(0.93); }
+.med-play-btn:hover { box-shadow: 0 10px 40px rgba(124,58,237,0.5); }
+
+/* ============================================
+   ADEMHALING SCREEN
+   ============================================ */
+.breathing-bg {
+  padding: 64px 24px 20px;
+  background: linear-gradient(180deg, #0F172A 0%, #1E1B4B 40%, #312E81 100%);
+  min-height: 100%;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.breath-header { text-align: center; margin-bottom: 8px; }
+.breath-header h2 { font-size: 24px; font-weight: 700; }
+.breath-header p { font-size: 14px; opacity: 0.6; margin-top: 4px; }
+.breath-pattern-info {
+  font-size: 13px;
+  opacity: 0.5;
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.breath-circle-wrap {
+  position: relative;
+  width: 240px; height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.breath-circle-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.08);
+}
+.breath-circle {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(167,139,250,0.6) 0%, rgba(124,58,237,0.3) 50%, transparent 70%);
+  box-shadow: 0 0 60px rgba(124,58,237,0.3), 0 0 120px rgba(124,58,237,0.1);
+  transition: width 0.3s, height 0.3s;
+}
+.breath-circle.animating {
+  transition: none;
+}
+.breath-text {
+  position: absolute;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.breath-counter {
+  font-size: 48px;
+  font-weight: 200;
+  position: absolute;
+  bottom: -8px;
+  opacity: 0.4;
+}
+
+.breath-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.breath-start-btn {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--blue) 100%);
+  border: none;
+  cursor: pointer;
+  font-size: 28px;
+  color: #fff;
+  box-shadow: 0 8px 30px rgba(59,130,246,0.3);
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.breath-start-btn:active { transform: scale(0.93); }
+.breath-cycle-count {
+  font-size: 14px;
+  opacity: 0.5;
+}
+
+/* ============================================
+   YOGA SCREEN
+   ============================================ */
+.yoga-header {
+  padding: 64px 24px 20px;
+  background: linear-gradient(135deg, #059669 0%, #10B981 50%, #34D399 100%);
+  color: #fff;
+  border-radius: 0 0 32px 32px;
+}
+.yoga-header h2 { font-size: 24px; font-weight: 700; }
+.yoga-header p { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+
+.yoga-categories {
+  display: flex;
+  gap: 8px;
+  padding: 20px 20px 0;
+  overflow-x: auto;
+}
+.yoga-cat-btn {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.yoga-cat-btn.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+
+.yoga-list { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.yoga-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.yoga-card:active { transform: scale(0.98); }
+.yoga-card-icon {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.yoga-card-icon.morning { background: #FEF3C7; }
+.yoga-card-icon.evening { background: #EDE9FE; }
+.yoga-card-icon.stress { background: #FCE7F3; }
+.yoga-card-icon.flex { background: #DBEAFE; }
+.yoga-card-info { flex: 1; }
+.yoga-card-info h4 { font-size: 15px; font-weight: 600; }
+.yoga-card-info .yoga-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.yoga-card-arrow { color: var(--text-light); font-size: 18px; }
+.difficulty { display: flex; gap: 3px; }
+.difficulty span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #D1D5DB;
+}
+.difficulty span.filled { background: var(--purple); }
+
+/* ============================================
+   JOURNAAL SCREEN
+   ============================================ */
+.journal-header {
+  padding: 64px 24px 20px;
+  background: linear-gradient(135deg, #EC4899 0%, #F472B6 50%, #FBCFE8 100%);
+  color: #fff;
+  border-radius: 0 0 32px 32px;
+}
+.journal-header h2 { font-size: 24px; font-weight: 700; }
+.journal-header p { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+
+.journal-body { padding: 20px; }
+
+.mood-selector {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.mood-selector h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+.mood-options {
+  display: flex;
+  justify-content: space-around;
+}
+.mood-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.mood-btn:active { transform: scale(0.9); }
+.mood-btn.selected { border-color: var(--purple); background: #EDE9FE; }
+.mood-btn .mood-emoji { font-size: 32px; }
+.mood-btn .mood-label { font-size: 11px; color: var(--text-secondary); }
+
+.journal-input-wrap {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.journal-input-wrap h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+.journal-textarea {
+  width: 100%;
+  min-height: 100px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--text);
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s;
+  background: #FAFAFE;
+}
+.journal-textarea:focus { border-color: var(--purple-light); }
+.journal-save-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 12px;
+  transition: transform 0.2s;
+}
+.journal-save-btn:active { transform: scale(0.97); }
+
+.journal-entries h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.journal-entry {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+.journal-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.journal-entry-date { font-size: 13px; color: var(--text-secondary); }
+.journal-entry-mood { font-size: 24px; }
+.journal-entry-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+
+/* ============================================
+   PROFIEL SCREEN
+   ============================================ */
+.profile-header {
+  padding: 64px 24px 28px;
+  background: linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%);
+  color: #fff;
+  text-align: center;
+  border-radius: 0 0 32px 32px;
+}
+.avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 3px solid rgba(255,255,255,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 12px;
+}
+.profile-header h2 { font-size: 22px; font-weight: 700; }
+.profile-header p { font-size: 14px; opacity: 0.7; margin-top: 2px; }
+
+.profile-body { padding: 20px; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px 12px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--purple);
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.settings-section {
+  background: var(--card);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  margin-bottom: 16px;
+}
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.settings-item:last-child { border-bottom: none; }
+.settings-item-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.settings-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.settings-icon.purple-bg { background: #EDE9FE; }
+.settings-icon.blue-bg { background: #DBEAFE; }
+.settings-icon.pink-bg { background: #FCE7F3; }
+.settings-icon.green-bg { background: #D1FAE5; }
+.settings-item-label { font-size: 15px; font-weight: 500; }
+.settings-item-arrow { color: var(--text-light); font-size: 16px; }
+
+/* Toggle switch */
+.toggle {
+  width: 48px; height: 28px;
+  border-radius: 14px;
+  background: #D1D5DB;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.3s;
+  padding: 0;
+}
+.toggle.active { background: var(--purple); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px; left: 3px;
+  transition: transform 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.toggle.active::after { transform: translateX(20px); }
+
+/* ============================================
+   DARK MODE
+   ============================================ */
+.dark-mode {
+  --bg: #0F0E1A;
+  --card: #1A1929;
+  --text: #E5E7EB;
+  --text-secondary: #9CA3AF;
+  --text-light: #6B7280;
+  --border: #2D2B3D;
+}
+.dark-mode .bottom-nav {
+  background: rgba(15,14,26,0.92);
+  border-top-color: rgba(255,255,255,0.06);
+}
+.dark-mode .status-bar.dark { color: #fff; }
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes floatIn {
+  0% { opacity: 0; transform: scale(0.5) translateY(30px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes fadeUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+@keyframes breatheIn {
+  0% { width: 120px; height: 120px; box-shadow: 0 0 60px rgba(124,58,237,0.3), 0 0 120px rgba(124,58,237,0.1); }
+  100% { width: 220px; height: 220px; box-shadow: 0 0 80px rgba(124,58,237,0.5), 0 0 160px rgba(124,58,237,0.2); }
+}
+@keyframes breatheOut {
+  0% { width: 220px; height: 220px; box-shadow: 0 0 80px rgba(124,58,237,0.5), 0 0 160px rgba(124,58,237,0.2); }
+  100% { width: 120px; height: 120px; box-shadow: 0 0 60px rgba(124,58,237,0.3), 0 0 120px rgba(124,58,237,0.1); }
+}
+@keyframes breatheHold {
+  0%, 100% { box-shadow: 0 0 80px rgba(124,58,237,0.5), 0 0 160px rgba(124,58,237,0.2); }
+  50% { box-shadow: 0 0 90px rgba(124,58,237,0.6), 0 0 180px rgba(124,58,237,0.25); }
+}
+
+.fade-in { animation: fadeUp 0.5s ease both; }
+.fade-in-delay-1 { animation: fadeUp 0.5s 0.1s ease both; }
+.fade-in-delay-2 { animation: fadeUp 0.5s 0.2s ease both; }
+.fade-in-delay-3 { animation: fadeUp 0.5s 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="app">
+  <!-- Status Bar -->
+  <div class="status-bar light" id="statusBar">
+    <span id="statusTime">09:41</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <span>●●●●○</span>
+      <span>WiFi</span>
+      <span>100%</span>
+    </div>
+  </div>
+
+  <!-- ======== ONBOARDING ======== -->
+  <div class="screen active" id="screen-onboarding">
+    <div class="screen-content">
+      <div class="onboarding">
+        <div class="lotus">
+          <svg viewBox="0 0 120 120" fill="none">
+            <ellipse cx="60" cy="70" rx="22" ry="36" fill="rgba(255,255,255,0.15)" transform="rotate(0 60 70)"/>
+            <ellipse cx="60" cy="70" rx="22" ry="36" fill="rgba(255,255,255,0.12)" transform="rotate(30 60 70)"/>
+            <ellipse cx="60" cy="70" rx="22" ry="36" fill="rgba(255,255,255,0.12)" transform="rotate(-30 60 70)"/>
+            <ellipse cx="60" cy="70" rx="22" ry="36" fill="rgba(255,255,255,0.1)" transform="rotate(60 60 70)"/>
+            <ellipse cx="60" cy="70" rx="22" ry="36" fill="rgba(255,255,255,0.1)" transform="rotate(-60 60 70)"/>
+            <circle cx="60" cy="68" r="10" fill="rgba(255,255,255,0.3)"/>
+            <circle cx="60" cy="68" r="5" fill="rgba(255,255,255,0.5)"/>
+          </svg>
+        </div>
+        <h1>Serenity</h1>
+        <p class="tagline">Jouw dagelijkse moment van rust</p>
+        <button class="btn-start" onclick="navigateTo('home')">Begin je reis</button>
+        <div class="onboarding-dots">
+          <span class="active"></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== HOME ======== -->
+  <div class="screen" id="screen-home">
+    <div class="screen-content">
+      <div class="home-header">
+        <p class="home-greeting" id="greeting">Goedemiddag</p>
+        <h2 class="home-name">Welkom terug ✨</h2>
+        <div class="home-streak">🔥 5 dagen op rij</div>
+      </div>
+      <div class="home-body">
+        <div class="affirmation-card fade-in">
+          <div class="affirmation-label">✦ Dagelijkse Affirmatie</div>
+          <p class="affirmation-text">"Je bent precies waar je moet zijn. Elk moment is een nieuw begin."</p>
+        </div>
+
+        <div class="progress-section fade-in-delay-1">
+          <div class="progress-ring-wrap">
+            <svg width="72" height="72">
+              <circle class="progress-ring-bg" cx="36" cy="36" r="30" stroke-width="6" fill="none"/>
+              <circle class="progress-ring-fill" cx="36" cy="36" r="30" stroke-width="6" fill="none"/>
+            </svg>
+            <div class="progress-pct">70%</div>
+          </div>
+          <div class="progress-info">
+            <h3>Dagelijks doel</h3>
+            <p>Nog 1 activiteit om je doel te bereiken</p>
+          </div>
+        </div>
+
+        <h3 class="section-title fade-in-delay-2">Snel starten</h3>
+        <div class="quick-actions fade-in-delay-2">
+          <button class="quick-action" onclick="navigateTo('meditation')">
+            <div class="qa-icon purple">🧘</div>
+            <h4>Meditatie</h4>
+            <p>5–20 minuten</p>
+          </button>
+          <button class="quick-action" onclick="navigateTo('breathing')">
+            <div class="qa-icon pink">🌬️</div>
+            <h4>Ademhaling</h4>
+            <p>4-7-8 techniek</p>
+          </button>
+          <button class="quick-action" onclick="navigateTo('yoga')">
+            <div class="qa-icon green">🌿</div>
+            <h4>Yoga</h4>
+            <p>Zachte oefeningen</p>
+          </button>
+          <button class="quick-action" onclick="navigateTo('journal')">
+            <div class="qa-icon blue">📝</div>
+            <h4>Journaal</h4>
+            <p>Schrijf je gedachten</p>
+          </button>
+        </div>
+
+        <h3 class="section-title fade-in-delay-3">Aanbevolen voor jou</h3>
+        <div class="affirmation-card fade-in-delay-3" style="background: linear-gradient(135deg, #DBEAFE 0%, #EDE9FE 100%); cursor: pointer;" onclick="navigateTo('meditation')">
+          <div class="affirmation-label" style="color: var(--blue);">🌙 Avond sessie</div>
+          <p class="affirmation-text" style="font-style: normal; font-size: 16px;">10 minuten diepe ontspanning voor het slapen gaan</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== MEDITATIE ======== -->
+  <div class="screen" id="screen-meditation">
+    <div class="screen-content">
+      <div class="meditation-bg">
+        <div class="med-header">
+          <h2>Meditatie</h2>
+          <p>Vind je innerlijke rust</p>
+        </div>
+
+        <div class="med-timer-wrap">
+          <div class="med-timer-circle">
+            <svg width="200" height="200">
+              <circle class="med-ring-bg" cx="100" cy="100" r="90" stroke-width="4" fill="none"/>
+              <circle class="med-ring-fill" id="medRingFill" cx="100" cy="100" r="90" stroke-width="4" fill="none"/>
+            </svg>
+            <div class="med-timer-text">
+              <span class="time" id="medTimerDisplay">10:00</span>
+              <span class="label" id="medTimerLabel">minuten</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="med-durations">
+          <button class="med-dur-btn" data-min="5">5 min</button>
+          <button class="med-dur-btn active" data-min="10">10 min</button>
+          <button class="med-dur-btn" data-min="15">15 min</button>
+          <button class="med-dur-btn" data-min="20">20 min</button>
+        </div>
+
+        <div class="med-sounds">
+          <button class="med-sound-btn" data-sound="rain">
+            <span class="sound-icon">🌧️</span>
+            Regen
+          </button>
+          <button class="med-sound-btn active" data-sound="ocean">
+            <span class="sound-icon">🌊</span>
+            Oceaan
+          </button>
+          <button class="med-sound-btn" data-sound="forest">
+            <span class="sound-icon">🌲</span>
+            Bos
+          </button>
+          <button class="med-sound-btn" data-sound="silence">
+            <span class="sound-icon">🤫</span>
+            Stilte
+          </button>
+        </div>
+
+        <button class="med-play-btn" id="medPlayBtn" onclick="toggleMeditation()">
+          ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== ADEMHALING ======== -->
+  <div class="screen" id="screen-breathing">
+    <div class="screen-content">
+      <div class="breathing-bg">
+        <div class="breath-header">
+          <h2>Ademhaling</h2>
+          <p>4-7-8 ontspanningstechniek</p>
+        </div>
+        <div class="breath-pattern-info">Adem in (4s) · Vasthouden (7s) · Adem uit (8s)</div>
+
+        <div class="breath-circle-wrap">
+          <div class="breath-circle-outer"></div>
+          <div class="breath-circle" id="breathCircle"></div>
+          <span class="breath-text" id="breathText">Tik om te starten</span>
+        </div>
+
+        <div class="breath-controls">
+          <button class="breath-start-btn" id="breathStartBtn" onclick="toggleBreathing()">▶</button>
+          <span class="breath-cycle-count" id="breathCycleCount">0 cycli voltooid</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== YOGA ======== -->
+  <div class="screen" id="screen-yoga">
+    <div class="screen-content">
+      <div class="yoga-header">
+        <h2>Yoga & Oefeningen</h2>
+        <p>Kies een sessie die bij je past</p>
+      </div>
+
+      <div class="yoga-categories">
+        <button class="yoga-cat-btn active" data-cat="all">Alles</button>
+        <button class="yoga-cat-btn" data-cat="morning">🌅 Ochtend</button>
+        <button class="yoga-cat-btn" data-cat="evening">🌙 Avond</button>
+        <button class="yoga-cat-btn" data-cat="stress">💆 Stress Relief</button>
+        <button class="yoga-cat-btn" data-cat="flex">🤸 Flexibiliteit</button>
+      </div>
+
+      <div class="yoga-list" id="yogaList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== JOURNAAL ======== -->
+  <div class="screen" id="screen-journal">
+    <div class="screen-content">
+      <div class="journal-header">
+        <h2>Dagboek</h2>
+        <p>Reflecteer op je dag</p>
+      </div>
+      <div class="journal-body">
+        <div class="mood-selector">
+          <h3>Hoe voel je je vandaag?</h3>
+          <div class="mood-options">
+            <button class="mood-btn" data-mood="blij" onclick="selectMood(this)">
+              <span class="mood-emoji">😊</span>
+              <span class="mood-label">Blij</span>
+            </button>
+            <button class="mood-btn" data-mood="neutraal" onclick="selectMood(this)">
+              <span class="mood-emoji">😐</span>
+              <span class="mood-label">Neutraal</span>
+            </button>
+            <button class="mood-btn" data-mood="verdrietig" onclick="selectMood(this)">
+              <span class="mood-emoji">😔</span>
+              <span class="mood-label">Verdrietig</span>
+            </button>
+            <button class="mood-btn" data-mood="boos" onclick="selectMood(this)">
+              <span class="mood-emoji">😤</span>
+              <span class="mood-label">Gefrustreerd</span>
+            </button>
+            <button class="mood-btn" data-mood="moe" onclick="selectMood(this)">
+              <span class="mood-emoji">😴</span>
+              <span class="mood-label">Moe</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="journal-input-wrap">
+          <h3>Wat houdt je bezig?</h3>
+          <textarea class="journal-textarea" placeholder="Schrijf hier je gedachten..."></textarea>
+          <button class="journal-save-btn" onclick="saveJournalEntry()">Opslaan</button>
+        </div>
+
+        <div class="journal-entries">
+          <h3>Eerdere notities</h3>
+          <div class="journal-entry">
+            <div class="journal-entry-header">
+              <span class="journal-entry-date">11 maart 2026</span>
+              <span class="journal-entry-mood">😊</span>
+            </div>
+            <p class="journal-entry-text">Vandaag was een goede dag. De meditatie sessie vanmorgen hielp me om gefocust te blijven. Ik merk dat ik rustiger word naarmate ik het vaker doe.</p>
+          </div>
+          <div class="journal-entry">
+            <div class="journal-entry-header">
+              <span class="journal-entry-date">10 maart 2026</span>
+              <span class="journal-entry-mood">😐</span>
+            </div>
+            <p class="journal-entry-text">Drukke dag op werk. Wel even de ademhalingsoefening gedaan tijdens de lunch. Dat hielp om weer tot rust te komen.</p>
+          </div>
+          <div class="journal-entry">
+            <div class="journal-entry-header">
+              <span class="journal-entry-date">9 maart 2026</span>
+              <span class="journal-entry-mood">😊</span>
+            </div>
+            <p class="journal-entry-text">Heerlijke yoga sessie gedaan. Mijn flexibiliteit gaat echt vooruit. Trots op mezelf dat ik het volhoud!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== PROFIEL ======== -->
+  <div class="screen" id="screen-profile">
+    <div class="screen-content">
+      <div class="profile-header">
+        <div class="avatar">🧘</div>
+        <h2>Mijn Profiel</h2>
+        <p>Bezig met dag 5</p>
+      </div>
+      <div class="profile-body">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">247</div>
+            <div class="stat-label">Totale minuten</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">12</div>
+            <div class="stat-label">Langste streak</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">5</div>
+            <div class="stat-label">Deze week</div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon purple-bg">🔔</div>
+              <span class="settings-item-label">Herinneringen</span>
+            </div>
+            <button class="toggle active" onclick="this.classList.toggle('active')"></button>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon blue-bg">🌙</div>
+              <span class="settings-item-label">Donker thema</span>
+            </div>
+            <button class="toggle" id="darkModeToggle" onclick="toggleDarkMode()"></button>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon pink-bg">⏰</div>
+              <span class="settings-item-label">Dagelijks om 08:00</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon green-bg">📊</div>
+              <span class="settings-item-label">Statistieken</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon purple-bg">⭐</div>
+              <span class="settings-item-label">Beoordeel Serenity</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon blue-bg">ℹ️</div>
+              <span class="settings-item-label">Over Serenity</span>
+            </div>
+            <span class="settings-item-arrow">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== BOTTOM NAV ======== -->
+  <nav class="bottom-nav" id="bottomNav" style="display:none;">
+    <button class="nav-item active" data-screen="home" onclick="navigateTo('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-screen="meditation" onclick="navigateTo('meditation')">
+      <span class="nav-icon">🧘</span>
+      <span>Meditatie</span>
+    </button>
+    <button class="nav-item" data-screen="breathing" onclick="navigateTo('breathing')">
+      <span class="nav-icon">🌬️</span>
+      <span>Adem</span>
+    </button>
+    <button class="nav-item" data-screen="journal" onclick="navigateTo('journal')">
+      <span class="nav-icon">📝</span>
+      <span>Journaal</span>
+    </button>
+    <button class="nav-item" data-screen="profile" onclick="navigateTo('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Profiel</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ============================================
+   NAVIGATION
+   ============================================ */
+const screenOrder = ['onboarding','home','meditation','breathing','yoga','journal','profile'];
+let currentScreen = 'onboarding';
+let onboardingDone = false;
+
+function navigateTo(screenId) {
+  if (screenId === currentScreen) return;
+
+  const oldEl = document.getElementById('screen-' + currentScreen);
+  const newEl = document.getElementById('screen-' + screenId);
+  if (!oldEl || !newEl) return;
+
+  const oldIdx = screenOrder.indexOf(currentScreen);
+  const newIdx = screenOrder.indexOf(screenId);
+  const goingForward = newIdx > oldIdx;
+
+  // Show nav after leaving onboarding
+  if (currentScreen === 'onboarding' && !onboardingDone) {
+    onboardingDone = true;
+    document.getElementById('bottomNav').style.display = '';
+  }
+
+  // Hide nav for onboarding
+  const nav = document.getElementById('bottomNav');
+  if (screenId === 'onboarding') {
+    nav.style.display = 'none';
+  }
+
+  // Set up new screen position
+  newEl.style.transition = 'none';
+  newEl.style.transform = goingForward ? 'translateX(100%)' : 'translateX(-30%)';
+  newEl.style.opacity = goingForward ? '1' : '0.5';
+  newEl.classList.add('active');
+
+  // Force reflow
+  newEl.offsetHeight;
+
+  // Animate
+  newEl.style.transition = '';
+  oldEl.style.transition = '';
+
+  newEl.style.transform = 'translateX(0)';
+  newEl.style.opacity = '1';
+
+  oldEl.style.transform = goingForward ? 'translateX(-30%)' : 'translateX(100%)';
+  oldEl.style.opacity = goingForward ? '0.5' : '0';
+
+  setTimeout(() => {
+    oldEl.classList.remove('active');
+    oldEl.style.transform = '';
+    oldEl.style.opacity = '';
+  }, 460);
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.screen === screenId);
+  });
+
+  // Update status bar
+  const darkBgScreens = ['meditation', 'breathing'];
+  const statusBar = document.getElementById('statusBar');
+  statusBar.className = 'status-bar ' + (
+    screenId === 'onboarding' || darkBgScreens.includes(screenId) ? 'light' : 'dark'
+  );
+
+  currentScreen = screenId;
+}
+
+/* ============================================
+   GREETING (time-based)
+   ============================================ */
+function updateGreeting() {
+  const h = new Date().getHours();
+  let g = 'Goedenavond';
+  if (h >= 5 && h < 12) g = 'Goedemorgen';
+  else if (h >= 12 && h < 18) g = 'Goedemiddag';
+  document.getElementById('greeting').textContent = g;
+}
+
+/* ============================================
+   STATUS BAR TIME
+   ============================================ */
+function updateStatusTime() {
+  const now = new Date();
+  document.getElementById('statusTime').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+
+/* ============================================
+   MEDITATION TIMER
+   ============================================ */
+let medMinutes = 10;
+let medRunning = false;
+let medSeconds = 0;
+let medInterval = null;
+
+document.querySelectorAll('.med-dur-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (medRunning) return;
+    document.querySelectorAll('.med-dur-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    medMinutes = parseInt(btn.dataset.min);
+    medSeconds = medMinutes * 60;
+    updateMedDisplay();
+  });
+});
+
+document.querySelectorAll('.med-sound-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.med-sound-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+function updateMedDisplay() {
+  const m = Math.floor(medSeconds / 60);
+  const s = medSeconds % 60;
+  document.getElementById('medTimerDisplay').textContent =
+    m.toString().padStart(2,'0') + ':' + s.toString().padStart(2,'0');
+
+  const total = medMinutes * 60;
+  const progress = (total - medSeconds) / total;
+  const circumference = 2 * Math.PI * 90;
+  document.getElementById('medRingFill').style.strokeDashoffset = circumference * (1 - progress);
+}
+
+function toggleMeditation() {
+  const btn = document.getElementById('medPlayBtn');
+  if (medRunning) {
+    clearInterval(medInterval);
+    medRunning = false;
+    btn.textContent = '▶';
+    document.getElementById('medTimerLabel').textContent = 'gepauzeerd';
+  } else {
+    if (medSeconds <= 0) medSeconds = medMinutes * 60;
+    medRunning = true;
+    btn.textContent = '⏸';
+    document.getElementById('medTimerLabel').textContent = 'focus';
+    medInterval = setInterval(() => {
+      medSeconds--;
+      updateMedDisplay();
+      if (medSeconds <= 0) {
+        clearInterval(medInterval);
+        medRunning = false;
+        btn.textContent = '▶';
+        document.getElementById('medTimerLabel').textContent = 'klaar! 🎉';
+        medSeconds = medMinutes * 60;
+        setTimeout(updateMedDisplay, 2000);
+      }
+    }, 1000);
+  }
+}
+
+/* ============================================
+   BREATHING EXERCISE (4-7-8)
+   ============================================ */
+let breathRunning = false;
+let breathCycles = 0;
+let breathTimeout = null;
+
+function toggleBreathing() {
+  const btn = document.getElementById('breathStartBtn');
+  const circle = document.getElementById('breathCircle');
+  const text = document.getElementById('breathText');
+
+  if (breathRunning) {
+    breathRunning = false;
+    btn.textContent = '▶';
+    clearTimeout(breathTimeout);
+    circle.style.animation = '';
+    circle.style.width = '120px';
+    circle.style.height = '120px';
+    text.textContent = 'Tik om te starten';
+    return;
+  }
+
+  breathRunning = true;
+  breathCycles = 0;
+  btn.textContent = '⏹';
+  document.getElementById('breathCycleCount').textContent = '0 cycli voltooid';
+  runBreathCycle();
+}
+
+function runBreathCycle() {
+  if (!breathRunning) return;
+
+  const circle = document.getElementById('breathCircle');
+  const text = document.getElementById('breathText');
+
+  // Phase 1: Breathe in (4 seconds)
+  circle.style.animation = 'breatheIn 4s ease-in-out forwards';
+  text.textContent = 'Adem in...';
+  let counter = 4;
+  text.textContent = 'Adem in... ' + counter;
+  const inInterval = setInterval(() => {
+    counter--;
+    if (counter > 0 && breathRunning) {
+      text.textContent = 'Adem in... ' + counter;
+    } else {
+      clearInterval(inInterval);
+    }
+  }, 1000);
+
+  breathTimeout = setTimeout(() => {
+    if (!breathRunning) return;
+    clearInterval(inInterval);
+
+    // Phase 2: Hold (7 seconds)
+    circle.style.animation = 'breatheHold 7s ease-in-out';
+    text.textContent = 'Vasthouden...';
+    let holdCount = 7;
+    text.textContent = 'Vasthouden... ' + holdCount;
+    const holdInterval = setInterval(() => {
+      holdCount--;
+      if (holdCount > 0 && breathRunning) {
+        text.textContent = 'Vasthouden... ' + holdCount;
+      } else {
+        clearInterval(holdInterval);
+      }
+    }, 1000);
+
+    breathTimeout = setTimeout(() => {
+      if (!breathRunning) return;
+      clearInterval(holdInterval);
+
+      // Phase 3: Breathe out (8 seconds)
+      circle.style.animation = 'breatheOut 8s ease-in-out forwards';
+      text.textContent = 'Adem uit...';
+      let outCount = 8;
+      text.textContent = 'Adem uit... ' + outCount;
+      const outInterval = setInterval(() => {
+        outCount--;
+        if (outCount > 0 && breathRunning) {
+          text.textContent = 'Adem uit... ' + outCount;
+        } else {
+          clearInterval(outInterval);
+        }
+      }, 1000);
+
+      breathTimeout = setTimeout(() => {
+        clearInterval(outInterval);
+        if (!breathRunning) return;
+        breathCycles++;
+        document.getElementById('breathCycleCount').textContent = breathCycles + ' cycli voltooid';
+        runBreathCycle();
+      }, 8000);
+    }, 7000);
+  }, 4000);
+}
+
+/* ============================================
+   YOGA EXERCISES
+   ============================================ */
+const yogaExercises = [
+  { name: 'Zonnegroet', cat: 'morning', dur: '15 min', diff: 2, icon: '🌅' },
+  { name: 'Ochtend Stretch', cat: 'morning', dur: '10 min', diff: 1, icon: '🌅' },
+  { name: 'Energieke Flow', cat: 'morning', dur: '20 min', diff: 3, icon: '🌅' },
+  { name: 'Rustige Avond Flow', cat: 'evening', dur: '15 min', diff: 1, icon: '🌙' },
+  { name: 'Slaap Yoga Nidra', cat: 'evening', dur: '20 min', diff: 1, icon: '🌙' },
+  { name: 'Diepe Ontspanning', cat: 'stress', dur: '10 min', diff: 1, icon: '💆' },
+  { name: 'Stress Release Flow', cat: 'stress', dur: '15 min', diff: 2, icon: '💆' },
+  { name: 'Nek & Schouders', cat: 'stress', dur: '8 min', diff: 1, icon: '💆' },
+  { name: 'Heupen Opener', cat: 'flex', dur: '15 min', diff: 2, icon: '🤸' },
+  { name: 'Volledige Stretch', cat: 'flex', dur: '25 min', diff: 3, icon: '🤸' },
+  { name: 'Hamstrings & Rug', cat: 'flex', dur: '12 min', diff: 2, icon: '🤸' },
+];
+
+function renderYoga(filter) {
+  const list = document.getElementById('yogaList');
+  const items = filter === 'all' ? yogaExercises : yogaExercises.filter(e => e.cat === filter);
+  list.innerHTML = items.map(e => {
+    const catClass = { morning:'morning', evening:'evening', stress:'stress', flex:'flex' }[e.cat];
+    const dots = Array.from({length: 3}, (_, i) =>
+      `<span class="${i < e.diff ? 'filled' : ''}"></span>`
+    ).join('');
+    return `
+      <div class="yoga-card">
+        <div class="yoga-card-icon ${catClass}">${e.icon}</div>
+        <div class="yoga-card-info">
+          <h4>${e.name}</h4>
+          <div class="yoga-meta">
+            <span>${e.dur}</span>
+            <div class="difficulty">${dots}</div>
+          </div>
+        </div>
+        <span class="yoga-card-arrow">›</span>
+      </div>
+    `;
+  }).join('');
+}
+
+document.querySelectorAll('.yoga-cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.yoga-cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderYoga(btn.dataset.cat);
+  });
+});
+
+/* ============================================
+   JOURNAL
+   ============================================ */
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function saveJournalEntry() {
+  const textarea = document.querySelector('.journal-textarea');
+  const selectedMood = document.querySelector('.mood-btn.selected');
+  if (!textarea.value.trim()) return;
+
+  const emoji = selectedMood ? selectedMood.querySelector('.mood-emoji').textContent : '😐';
+  const today = new Date();
+  const dateStr = today.getDate() + ' maart 2026';
+
+  const entryHTML = `
+    <div class="journal-entry" style="animation: fadeUp 0.4s ease both;">
+      <div class="journal-entry-header">
+        <span class="journal-entry-date">${dateStr}</span>
+        <span class="journal-entry-mood">${emoji}</span>
+      </div>
+      <p class="journal-entry-text">${textarea.value.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+    </div>
+  `;
+
+  const entriesContainer = document.querySelector('.journal-entries');
+  const h3 = entriesContainer.querySelector('h3');
+  h3.insertAdjacentHTML('afterend', entryHTML);
+
+  textarea.value = '';
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+}
+
+/* ============================================
+   DARK MODE
+   ============================================ */
+function toggleDarkMode() {
+  const toggle = document.getElementById('darkModeToggle');
+  toggle.classList.toggle('active');
+  document.getElementById('app').classList.toggle('dark-mode');
+}
+
+/* ============================================
+   INIT
+   ============================================ */
+updateGreeting();
+updateStatusTime();
+setInterval(updateStatusTime, 30000);
+medSeconds = medMinutes * 60;
+updateMedDisplay();
+renderYoga('all');
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Serenity",
+  "short_name": "Serenity",
+  "description": "Jouw dagelijkse moment van rust",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#7C3AED",
+  "theme_color": "#7C3AED",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%237C3AED'/><text x='256' y='340' text-anchor='middle' font-size='280'>🧘</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
